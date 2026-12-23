@@ -3,6 +3,7 @@ import { UsersModule } from './users/users.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { DbConfigService } from './config/db.config.service.js';
+import { ProductsModule } from './products/products.module.js';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { DbConfigService } from './config/db.config.service.js';
       useClass: DbConfigService,
       inject: [DbConfigService]
     }),
+    ProductsModule,
   ],
   controllers: [],
   providers: [DbConfigService],

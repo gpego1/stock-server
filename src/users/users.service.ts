@@ -1,0 +1,60 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { Repository } from 'typeorm';
+import { UserEntity } from './entities/UserEntity.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { CreateUserDto } from './dto/create.user.dto.js';
+import { UserResponseDto } from './dto/user.response.dto.js';
+import { UpdateUserDto } from './dto/update.user.dto.js';
+
+@Injectable()
+export class UsersService {
+  constructor(
+    @InjectRepository(UserEntity)
+    private readonly userRepository: Repository<UserEntity>) {}
+
+  async findAll(): Promise<UserResponseDto[]> {
+    const listaUsers: UserEntity[] =  await this.userRepository.find();
+    return listaUsers.map(
+      (u) => new UserResponseDto(u.id, u.name, u.email));
+  }
+
+  async getUserById(id: string): Promise<UserResponseDto> {
+    const queryId = Number.parseInt(id);
+    const optionalUser = await this.userRepository.findOneBy({ id: queryId });
+    if (!optionalUser) {
+      throw new NotFoundException({
+        message: 'User not found',
+      });
+    }
+    return new UserResponseDto(optionalUser.id, optionalUser.name, optionalUser.email);
+  }
+
+  async createUser(dto: CreateUserDto): Promise<UserResponseDto> {
+    const userEntity = new UserEntity();
+    userEntity.name = dto.name;
+    userEntity.email = dto.email;
+    userEntity.password = dto.password;
+    await this.userRepository.save(userEntity);
+
+    return new UserResponseDto(userEntity.id, userEntity.name, userEntity.email);
+  }
+
+
+  async updateUser(id: string, dto: UpdateUserDto): Promise<UserResponseDto> {
+    const queryId = Number.parseInt(id);
+    const userEntity = new UserEntity();
+    userEntity.name = dto.name;
+    userEntity.email = dto.email;
+    userEntity.password = dto.password;
+
+    await this.userRepository.update(queryId, userEntity);
+
+    return new UserResponseDto(userEntity.id, userEntity.name, userEntity.email);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.userRepository.delete(Number.parseInt(id));
+  }
+
+
+}
