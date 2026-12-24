@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { UserEntity } from './entities/UserEntity.js';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -30,6 +30,10 @@ export class UsersService {
   }
 
   async createUser(dto: CreateUserDto): Promise<UserResponseDto> {
+    const userOptional: UserEntity | null = await this.userRepository.findOneBy({ email: dto.email });
+
+    if (userOptional) throw new BadRequestException({ message: 'User already registered in this email' })
+
     const userEntity = new UserEntity();
     userEntity.name = dto.name;
     userEntity.email = dto.email;

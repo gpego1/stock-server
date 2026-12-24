@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DbConfigService } from './config/db.config.service.js';
 import { ProductsModule } from './products/products.module.js';
 import { CategoryModule } from './category/category.module.js';
+import { SupplierModule } from './supplier/supplier.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { CategoryModule } from './category/category.module.js';
     }),
     ProductsModule,
     CategoryModule,
+    SupplierModule,
   ],
   controllers: [],
   providers: [DbConfigService],
