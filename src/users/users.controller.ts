@@ -29,11 +29,8 @@ export class UsersController {
   }
 
   @Post()
-  async createUser(@Body() dto: CreateUserDto): Promise<any> {
-    return {
-      message: 'User was created successfully',
-      user: await this.userService.createUser(dto),
-    };
+  async createUser(@Body() dto: CreateUserDto): Promise<UserResponseDto> {
+    return await this.userService.createUser(dto);
   }
 
   @Put(':id')
