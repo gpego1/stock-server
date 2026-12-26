@@ -19,9 +19,11 @@ export class UsersService {
       (u) => new UserResponseDto(u.id, u.name, u.email));
   }
 
-  async getUserById(id: string): Promise<UserResponseDto> {
-    const queryId = Number.parseInt(id);
-    const optionalUser = await this.userRepository.findOneBy({ id: queryId });
+  async getUserById(id: number): Promise<UserResponseDto> {
+    const optionalUser = await this.userRepository.findOne({
+      where: { id: id }
+    });
+
     if (!optionalUser) {
       throw new NotFoundException({
         message: 'User not found',
@@ -45,20 +47,41 @@ export class UsersService {
   }
 
 
-  async updateUser(id: string, dto: UpdateUserDto): Promise<UserResponseDto> {
-    const queryId = Number.parseInt(id);
-    const userEntity = new UserEntity();
-    userEntity.name = dto.name;
-    userEntity.email = dto.email;
-    userEntity.password = dto.password;
+  async updateUser(id: number, dto: UpdateUserDto): Promise<UserResponseDto> {
+    const optionalUser = await this.userRepository.findOne({
+      where: { id: id }
+    });
 
-    await this.userRepository.update(queryId, userEntity);
+    const emailOwner = await this.userRepository.findOne({
+      where: { email: dto.email }
+    });
 
-    return new UserResponseDto(userEntity.id, userEntity.name, userEntity.email);
+    if (!optionalUser) throw new NotFoundException({ message: 'User not found' });
+
+    if (emailOwner && emailOwner.id !== optionalUser.id) {
+      throw new BadRequestException({ message: 'User already registered in this email' })
+    }
+
+    optionalUser.name = dto.name;
+    optionalUser.email = dto.email;
+    optionalUser.password = await bcrypt.hash(dto.password, 10);
+    await this.userRepository.save(optionalUser);
+
+    return new UserResponseDto(
+      optionalUser.id,
+      optionalUser.name,
+      optionalUser.email
+    );
+
   }
 
-  async delete(id: string): Promise<void> {
-    await this.userRepository.delete(Number.parseInt(id));
+  async delete(id: number): Promise<void> {
+    const optionalUser = await this.userRepository.findOne({
+      where: { id: id }
+    });
+    if (!optionalUser) throw new NotFoundException({ message: 'User not found' });
+
+    await this.userRepository.delete(id);
   }
 
 
