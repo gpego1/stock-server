@@ -56,8 +56,8 @@ The API runs at `http://localhost:3000`. Set `PORT` to use another port. pgAdmin
 | Resource | Routes |
 | --- | --- |
 | Products | `GET /products`, `GET /products/:id`, `POST /products`, `PUT /products/:id`, `DELETE /products/:id` |
-| Categories | `GET /category`, `GET /category/:id`, `GET /category/name/:name`, `POST /category`, `PUT /category/:id`, `DELETE /category/:id` |
-| Suppliers | `GET /supplier`, `GET /supplier/:id`, `POST /supplier`, `PUT /supplier/:id`, `DELETE /supplier/:id` |
+| Categories | `GET /categories`, `GET /categories/:id`, `GET /categories/name/:name`, `POST /categories`, `PUT /categories/:id`, `DELETE /categories/:id` |
+| Suppliers | `GET /suppliers`, `GET /suppliers/:id`, `POST /suppliers`, `PUT /suppliers/:id`, `DELETE /suppliers/:id` |
 | Users | `GET /users`, `GET /users/:id`, `POST /users`, `PUT /users/:id`, `DELETE /users/:id` |
 
 A product needs an existing category and supplier. Example body for `POST /products`:

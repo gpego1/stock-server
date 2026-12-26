@@ -5,7 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { userMock } from '../../test/mocks/entities.mock.js';
 import { queryErrorMock } from '../../test/mocks/query-error.mock.js';
 import { createRepositoryMock } from '../../test/mocks/repository.mock.js';
-import { UserEntity } from './entities/UserEntity.js';
+import { UserEntity } from './entities/user.entity.js';
 import { UsersService } from './users.service.js';
 
 describe('UsersService', () => {

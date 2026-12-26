@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Repository } from 'typeorm';
-import { UserEntity } from './entities/UserEntity.js';
+import { UserEntity } from './entities/user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create.user.dto.js';
 import { UserResponseDto } from './dto/user.response.dto.js';

@@ -1,7 +1,7 @@
 import { CategoryEntity } from '../../src/category/entities/category.entity.js';
 import { ProductEntity } from '../../src/products/entities/product.entity.js';
 import { SupplierEntity } from '../../src/supplier/entities/supplier.entity.js';
-import { UserEntity } from '../../src/users/entities/UserEntity.js';
+import { UserEntity } from '../../src/users/entities/user.entity.js';
 
 export const categoryMock = (data: Partial<CategoryEntity> = {}): CategoryEntity =>
   Object.assign(new CategoryEntity(), { id: 1, name: 'Periféricos', description: 'Acessórios' }, data);

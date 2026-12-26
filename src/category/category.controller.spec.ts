@@ -31,31 +31,31 @@ describe('CategoryController', () => {
 
   it('lists the records', async () => {
     service.getAll.mockResolvedValue([{ id: 1 }]);
-    await request(app.getHttpServer()).get('/category').expect(200, [{ id: 1 }]);
+    await request(app.getHttpServer()).get('/categories').expect(200, [{ id: 1 }]);
   });
 
   it('passes a valid body to the service', async () => {
     service.createCategory.mockResolvedValue({ id: 1 });
-    await request(app.getHttpServer()).post('/category').send(body).expect(201);
+    await request(app.getHttpServer()).post('/categories').send(body).expect(201);
     expect(service.createCategory).toHaveBeenCalledWith(expect.objectContaining(body));
   });
 
   it('rejects an invalid body', async () => {
-    await request(app.getHttpServer()).post('/category').send({}).expect(400);
+    await request(app.getHttpServer()).post('/categories').send({}).expect(400);
     expect(service.createCategory).not.toHaveBeenCalled();
   });
 
   it('passes the id to the service as a number', async () => {
     service.getCategoryById.mockResolvedValue({ id: 1 });
-    await request(app.getHttpServer()).get('/category/1').expect(200);
-    await request(app.getHttpServer()).delete('/category/1').expect(200);
+    await request(app.getHttpServer()).get('/categories/1').expect(200);
+    await request(app.getHttpServer()).delete('/categories/1').expect(200);
     expect(service.getCategoryById).toHaveBeenCalledWith(1);
     expect(service.deleteCategory).toHaveBeenCalledWith(1);
   });
 
   it('rejects an id that is not a number', async () => {
-    await request(app.getHttpServer()).get('/category/abc').expect(400);
-    await request(app.getHttpServer()).put('/category/abc').send(body).expect(400);
-    await request(app.getHttpServer()).delete('/category/abc').expect(400);
+    await request(app.getHttpServer()).get('/categories/abc').expect(400);
+    await request(app.getHttpServer()).put('/categories/abc').send(body).expect(400);
+    await request(app.getHttpServer()).delete('/categories/abc').expect(400);
   });
 });

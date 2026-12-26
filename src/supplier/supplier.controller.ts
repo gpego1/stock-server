@@ -13,7 +13,7 @@ import { CreateSupplierDto } from './dto/create.supplier.dto.js';
 import { SupplierResponseDto } from './dto/supplier.response.dto.js';
 import { UpdateSupplierDto } from './dto/update.supplier.dto.js';
 
-@Controller('supplier')
+@Controller('suppliers')
 export class SupplierController {
   constructor(private readonly supplierService: SupplierService) {}
 

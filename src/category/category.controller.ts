@@ -13,7 +13,7 @@ import { CreateCategoryDto } from './dto/create.category.dto.js';
 import { CategoryResponseDto } from './dto/category.response.dto.js';
 import { UpdateCategoryDto } from './dto/update.category.dto.js';
 
-@Controller('category')
+@Controller('categories')
 export class CategoryController {
   constructor(private categoryService: CategoryService) {}
 
