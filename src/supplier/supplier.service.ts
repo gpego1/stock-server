@@ -44,7 +44,7 @@ export class SupplierService {
       );
     }
 
-    async getSupplierById(id: number): Promise<any> {
+    async getSupplierById(id: number): Promise<SupplierResponseDto> {
       const supplier = await this.supplierRepository.findOneBy({ id: id });
       if (!supplier) {
         throw new NotFoundException('Supplier not found.');
@@ -88,7 +88,7 @@ export class SupplierService {
       )
     }
 
-    async deleteSupplier(id: number): Promise<any> {
+    async deleteSupplier(id: number): Promise<void> {
       const optionalSupplier = await this.supplierRepository.findOne({
         where: { id: id }
       });
