@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { ProductEntity } from '../../products/entities/product.entity.js';
 
 @Entity('categories')
 export class CategoryEntity {
@@ -10,5 +11,8 @@ export class CategoryEntity {
 
   @Column({ name: 'description', length: 255, nullable: false })
   description: string;
+
+  @OneToMany(() => ProductEntity, (product) => product.category)
+  products: ProductEntity[];
 
 }

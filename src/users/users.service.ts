@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { CreateUserDto } from './dto/create.user.dto.js';
 import { UserResponseDto } from './dto/user.response.dto.js';
 import { UpdateUserDto } from './dto/update.user.dto.js';
+import * as bcrypt from 'bcrypt'
 
 @Injectable()
 export class UsersService {
@@ -37,7 +38,7 @@ export class UsersService {
     const userEntity = new UserEntity();
     userEntity.name = dto.name;
     userEntity.email = dto.email;
-    userEntity.password = dto.password;
+    userEntity.password = await bcrypt.hash(dto.password, 10);
     await this.userRepository.save(userEntity);
 
     return new UserResponseDto(userEntity.id, userEntity.name, userEntity.email);

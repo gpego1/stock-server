@@ -6,16 +6,16 @@ import { ConfigService } from '@nestjs/config';
 export class DbConfigService implements TypeOrmOptionsFactory {
   constructor(private configService: ConfigService) {}
 
-  createTypeOrmOptions(connectionName?: string): Promise<TypeOrmModuleOptions> | TypeOrmModuleOptions {
+  createTypeOrmOptions(): Promise<TypeOrmModuleOptions> | TypeOrmModuleOptions {
     return {
       type: 'postgres',
-      port: this.configService.get<number>('PORT'),
+      port: this.configService.get<number>('DB_PORT'),
       host: this.configService.get<string>('DB_HOST'),
       username: this.configService.get<string>('DB_USERNAME'),
       password: this.configService.get<string>('DB_PASSWORD'),
       database: this.configService.get<string>('DB_NAME'),
       autoLoadEntities: true,
-      synchronize: true,
+      synchronize: false,
     };
   }
 

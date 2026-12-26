@@ -5,75 +5,117 @@ import { Repository } from 'typeorm';
 import { ProductResponseDto } from './dto/product.response.dto.js';
 import { CreateProductDto } from './dto/create.product.dto.js';
 import { UpdateProductDto } from './dto/update.product.dto.js';
+import { CategoryEntity } from '../category/entities/category.entity.js';
+import { SupplierEntity } from '../supplier/entities/supplier.entity.js';
+import { v4 as uuid } from 'uuid';
 
 @Injectable()
 export class ProductsService {
   constructor(
-    @InjectRepository(ProductEntity) private productRepository: Repository<ProductEntity>
+    @InjectRepository(ProductEntity) private productRepository: Repository<ProductEntity>,
+    @InjectRepository(CategoryEntity) private categoryRepository: Repository<CategoryEntity>,
+    @InjectRepository(SupplierEntity) private supplierRepository: Repository<SupplierEntity>,
   ) {
   }
 
+
+
   async listAll(): Promise<ProductResponseDto[]> {
-    const productList = await this.productRepository.find();
+    const productList = await this.productRepository.find({
+      relations: { category: true }
+    });
+
     return productList.map((prod => new ProductResponseDto(
       prod.id,
       prod.name,
-      prod.price,
+      Number(prod.price),
       prod.minimumStock,
+      prod.category.name,
     )));
   }
 
-  async getProductById(id: string): Promise<ProductResponseDto> {
-    const queryId = Number.parseInt(id);
-    const productOptional = await this.productRepository.findOneBy({ id: queryId });
+  async getProductById(id: number): Promise<ProductResponseDto> {
+    const productOptional = await this.productRepository.findOne({
+      where: {id: id},
+      relations: {category: true},
+    });
+
     if (!productOptional) {
       throw new NotFoundException('Product not found');
     }
+
     return new ProductResponseDto(
       productOptional.id,
       productOptional.name,
-      productOptional.price,
+      Number(productOptional.price),
       productOptional.minimumStock,
+      productOptional.category.name,
     )
   }
 
   async createProduct(dto: CreateProductDto): Promise<ProductResponseDto> {
+    const category = await this.categoryRepository.findOneBy({ id: dto.categoryId });
+
+    if (!category) {
+      throw new NotFoundException('Category not found');
+    }
+
+    const supplier = await this.supplierRepository.findOneBy({ id: dto.supplierId });
+
+    if (!supplier) {
+      throw new NotFoundException('Supplier not found');
+    }
+
     const productEntity = new ProductEntity();
+    productEntity.code = uuid();
     productEntity.name = dto.name;
     productEntity.price = dto.price;
     productEntity.minimumStock = dto.minimumStock;
     productEntity.active = dto.active;
+    productEntity.category = category;
+    productEntity.supplier = supplier;
+
     await this.productRepository.save(productEntity);
 
     return new ProductResponseDto(
       productEntity.id,
       productEntity.name,
-      productEntity.price,
+      Number(productEntity.price),
       productEntity.minimumStock,
+      productEntity.category.name,
     )
   }
 
-  async updateProduct(id: string, dto: UpdateProductDto): Promise<ProductResponseDto> {
-    const queryId = Number.parseInt(id);
-    const productEntity = new ProductEntity();
-    productEntity.name = dto.name;
-    productEntity.price = dto.price;
-    productEntity.minimumStock = dto.minimumStock;
-    productEntity.active = dto.active;
-    await this.productRepository.update(queryId, productEntity);
+  async updateProduct(id: number, dto: UpdateProductDto): Promise<ProductResponseDto> {
+    const optionalProduct = await this.productRepository.findOne({
+      where: {id: id },
+    });
+
+    if (!optionalProduct) throw new NotFoundException('Product not found');
+
+    const category = await this.categoryRepository.findOneBy({ id: dto.categoryId });
+    if (!category) throw new NotFoundException('Category not found');
+
+    optionalProduct.name = dto.name;
+    optionalProduct.price = dto.price;
+    optionalProduct.minimumStock = dto.minimumStock;
+    optionalProduct.active = dto.active;
+    optionalProduct.category = category;
+    await this.productRepository.save(optionalProduct);
 
     return new ProductResponseDto(
-      productEntity.id,
-      productEntity.name,
-      productEntity.price,
-      productEntity.minimumStock
+      optionalProduct.id,
+      optionalProduct.name,
+      Number(optionalProduct.price),
+      optionalProduct.minimumStock,
+      optionalProduct.category.name,
     );
   }
 
-  async deleteProduct(id: string): Promise<void> {
-    const queryId = Number.parseInt(id);
-    await this.productRepository.delete(queryId);
+  async deleteProduct(id: number): Promise<void> {
+    const product = await this.productRepository.findOne({ where: { id: id } });
+    if (!product) throw new NotFoundException('Product not found');
+
+    await this.productRepository.delete(id);
   }
-
-
 }
