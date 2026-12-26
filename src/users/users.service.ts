@@ -6,6 +6,7 @@ import { CreateUserDto } from './dto/create.user.dto.js';
 import { UserResponseDto } from './dto/user.response.dto.js';
 import { UpdateUserDto } from './dto/update.user.dto.js';
 import * as bcrypt from 'bcrypt'
+import { conflictIfInUse } from '../common/database/conflict-if-in-use.js';
 
 @Injectable()
 export class UsersService {
@@ -81,7 +82,10 @@ export class UsersService {
     });
     if (!optionalUser) throw new NotFoundException({ message: 'User not found' });
 
-    await this.userRepository.delete(id);
+    await conflictIfInUse(
+      () => this.userRepository.delete(id),
+      'User has stock movements and cannot be deleted',
+    );
   }
 
 

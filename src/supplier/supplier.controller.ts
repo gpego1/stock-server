@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { SupplierService } from './supplier.service.js';
 import { CreateSupplierDto } from './dto/create.supplier.dto.js';
 import { SupplierResponseDto } from './dto/supplier.response.dto.js';
@@ -19,19 +28,19 @@ export class SupplierController {
   }
 
   @Get(':id')
-  async getSupplierById(@Param('id') id: string): Promise<SupplierResponseDto> {
+  async getSupplierById(@Param('id', ParseIntPipe) id: number): Promise<SupplierResponseDto> {
     return await this.supplierService.getSupplierById(id);
   }
 
   @Put(':id')
   async updateSupplier(
-    @Param('id') id: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateSupplierDto): Promise<SupplierResponseDto> {
       return await this.supplierService.updateSupplier(id, dto);
   }
 
   @Delete(':id')
-  async deleteSupplier(@Param('id') id: string): Promise<void> {
+  async deleteSupplier(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.supplierService.deleteSupplier(id);
   }
 }

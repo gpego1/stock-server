@@ -5,12 +5,13 @@ import { Repository } from 'typeorm';
 import { CreateSupplierDto } from './dto/create.supplier.dto.js';
 import { SupplierResponseDto } from './dto/supplier.response.dto.js';
 import { UpdateSupplierDto } from './dto/update.supplier.dto.js';
+import { conflictIfInUse } from '../common/database/conflict-if-in-use.js';
 
 @Injectable()
 export class SupplierService {
   constructor(
-    @InjectRepository(SupplierEntity)
-    private supplierRepository: Repository<SupplierEntity>) {}
+    @InjectRepository(SupplierEntity) private supplierRepository: Repository<SupplierEntity>,
+    ) {}
 
     async createSupplier(dto: CreateSupplierDto): Promise<SupplierResponseDto> {
       const optionalSupplier =
@@ -30,21 +31,21 @@ export class SupplierService {
       return new SupplierResponseDto(
         newSupplier.id,
         newSupplier.name,
-        newSupplier.phone,
         newSupplier.cnpj,
+        newSupplier.phone,
+        newSupplier.email,
       );
     }
 
     async getAllSupplier(): Promise<SupplierResponseDto[]> {
       const suppliers = await this.supplierRepository.find();
       return suppliers.map((s) =>
-        new SupplierResponseDto(s.id, s.name, s.phone, s.cnpj)
+        new SupplierResponseDto(s.id, s.name, s.cnpj, s.phone, s.email)
       );
     }
 
-    async getSupplierById(id: string): Promise<any> {
-      const queryId = Number.parseInt(id);
-      const supplier = await this.supplierRepository.findOneBy({ id: queryId });
+    async getSupplierById(id: number): Promise<any> {
+      const supplier = await this.supplierRepository.findOneBy({ id: id });
       if (!supplier) {
         throw new NotFoundException('Supplier not found.');
       }
@@ -52,30 +53,50 @@ export class SupplierService {
       return new SupplierResponseDto(
         supplier.id,
         supplier.name,
-        supplier.phone,
         supplier.cnpj,
+        supplier.phone,
+        supplier.email,
       );
     }
 
-    async updateSupplier(id: string, dto: UpdateSupplierDto): Promise<SupplierResponseDto> {
-      const queryId = Number.parseInt(id);
-      const supplierUpdated = new SupplierEntity();
-      supplierUpdated.name = dto.name;
-      supplierUpdated.phone = dto.phone;
-      supplierUpdated.email = dto.email;
+    async updateSupplier(id: number, dto: UpdateSupplierDto): Promise<SupplierResponseDto> {
+      const optionalSupplier = await this.supplierRepository.findOne({
+        where: { id: id },
+      });
+      if (!optionalSupplier) throw new NotFoundException('Supplier not found.');
 
-      await this.supplierRepository.update(queryId, supplierUpdated);
+      const emailOwner = await this.supplierRepository.findOne({
+        where: { email: dto.email }
+      });
+
+      if (emailOwner && emailOwner.id !== optionalSupplier.id) {
+        throw new BadRequestException({ message: 'Another supplier was already registered in this email.' });
+      }
+
+      optionalSupplier.name = dto.name;
+      optionalSupplier.email = dto.email;
+      optionalSupplier.phone = dto.phone;
+
+      await this.supplierRepository.save(optionalSupplier);
 
       return new SupplierResponseDto(
-        supplierUpdated.id,
-        supplierUpdated.name,
-        supplierUpdated.phone,
-        supplierUpdated.cnpj,
+        optionalSupplier.id,
+        optionalSupplier.name,
+        optionalSupplier.cnpj,
+        optionalSupplier.phone,
+        optionalSupplier.email,
       )
     }
 
-    async deleteSupplier(id: string): Promise<any> {
-      const queryId = Number.parseInt(id);
-      await this.supplierRepository.delete(queryId);
+    async deleteSupplier(id: number): Promise<any> {
+      const optionalSupplier = await this.supplierRepository.findOne({
+        where: { id: id }
+      });
+      if (!optionalSupplier) throw new NotFoundException('Supplier not found.');
+
+      await conflictIfInUse(
+        () => this.supplierRepository.delete(id),
+        'Supplier has products and cannot be deleted',
+      );
     }
 }

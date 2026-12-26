@@ -1,13 +1,15 @@
 export class SupplierResponseDto {
   id: number;
   name: string;
-  phone: string;
   cnpj: string;
+  phone: string;
+  email: string;
 
-  constructor(id: number, name: string, phone: string, cnpj: string) {
+  constructor(id: number, name: string, cnpj: string, phone: string, email: string) {
     this.id = id;
     this.name = name;
-    this.phone = phone;
     this.cnpj = cnpj;
+    this.phone = phone;
+    this.email = email;
   }
 }

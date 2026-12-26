@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CategoryEntity } from './entities/category.entity.js';
-import { Repository, UpdateResult } from 'typeorm';
+import { Repository } from 'typeorm';
 import { CategoryResponseDto } from './dto/category.response.dto.js';
 import { CreateCategoryDto } from './dto/create.category.dto.js';
 import { UpdateCategoryDto } from './dto/update.category.dto.js';
+import { conflictIfInUse } from '../common/database/conflict-if-in-use.js';
 
 @Injectable()
 export class CategoryService {
@@ -17,6 +18,32 @@ export class CategoryService {
       c.name,
       c.description,
     ));
+  }
+
+  async getCategoryById(id: number): Promise<CategoryResponseDto> {
+    const optionalCategory = await this.categoryRepository.findOne({
+      where: { id: id }
+    });
+    if (!optionalCategory) throw new NotFoundException({ message: 'Category not found' });
+    return new CategoryResponseDto(
+      optionalCategory.id,
+      optionalCategory.name,
+      optionalCategory.description,
+    );
+  }
+
+  async getCategoryByName(name: string): Promise<CategoryResponseDto[]>  {
+    const categoryList = await this.categoryRepository.find({
+      where: { name: name },
+    });
+
+    if (categoryList.length > 0) {
+      return categoryList.map(
+        (c) => new CategoryResponseDto(c.id, c.name, c.description)
+      );
+    } else {
+      return []
+    }
   }
 
   async createCategory(dto: CreateCategoryDto): Promise<CategoryResponseDto> {
@@ -32,15 +59,33 @@ export class CategoryService {
     );
   }
 
-  async updateCategory(id: string, dto: UpdateCategoryDto): Promise<UpdateResult> {
-    const queryId = Number.parseInt(id);
-    const category: CategoryEntity = new CategoryEntity();
-    category.name = dto.name;
-    category.description = dto.description;
-    return await this.categoryRepository.update(queryId, category);
+  async updateCategory(id: number, dto: UpdateCategoryDto): Promise<CategoryResponseDto> {
+    const optionalCategory = await this.categoryRepository.findOne({
+      where: { id: id }
+    });
+    if (!optionalCategory) throw new NotFoundException({ message: 'Category not found' });
+
+    optionalCategory.name = dto.name;
+    optionalCategory.description = dto.description;
+    await this.categoryRepository.save(optionalCategory);
+
+    return new CategoryResponseDto(
+      optionalCategory.id,
+      optionalCategory.name,
+      optionalCategory.description
+    )
   }
 
-  async deleteCategory(id: string): Promise<void> {
-    await this.categoryRepository.delete(id);
+  async deleteCategory(id: number): Promise<void> {
+    const optionalCategory = await this.categoryRepository.findOne({
+      where: { id: id },
+    });
+    if (!optionalCategory)
+      throw new NotFoundException({ message: 'Category not found' });
+
+    await conflictIfInUse(
+      () => this.categoryRepository.delete(id),
+      'Category has products and cannot be deleted',
+    );
   }
 }

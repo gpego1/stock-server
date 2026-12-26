@@ -13,7 +13,7 @@ export class ProductEntity {
   @Column({ name: 'name', length: 150, nullable: false })
   name: string;
 
-  @Column({ name: 'price', type: 'decimal', scale: 2, precision: 10 })
+  @Column({ name: 'price', type: 'decimal', scale: 2, precision: 12 })
   price: number;
 
   @Column({ name: 'minimum_stock', nullable: false })

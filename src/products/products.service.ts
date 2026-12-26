@@ -8,6 +8,7 @@ import { UpdateProductDto } from './dto/update.product.dto.js';
 import { CategoryEntity } from '../category/entities/category.entity.js';
 import { SupplierEntity } from '../supplier/entities/supplier.entity.js';
 import { v4 as uuid } from 'uuid';
+import { conflictIfInUse } from '../common/database/conflict-if-in-use.js';
 
 @Injectable()
 export class ProductsService {
@@ -116,6 +117,9 @@ export class ProductsService {
     const product = await this.productRepository.findOne({ where: { id: id } });
     if (!product) throw new NotFoundException('Product not found');
 
-    await this.productRepository.delete(id);
+    await conflictIfInUse(
+      () => this.productRepository.delete(id),
+      'Product has stock movements and cannot be deleted. Mark it as inactive instead',
+    );
   }
 }
