@@ -41,7 +41,7 @@ export class StockMovementResponseDto {
       movement.type,
       movement.quantity,
       movement.occurredAt,
-      movement.note,
+      movement.note ?? null,
       movement.product.id,
       movement.product.name,
       movement.user.id,
