@@ -6,10 +6,10 @@ export class CategoryEntity {
   @PrimaryGeneratedColumn('increment')
   id: number;
 
-  @Column({ name: 'name', length: 100, nullable: false })
+  @Column({ name: 'name', length: 100, nullable: false, unique: true })
   name: string;
 
-  @Column({ name: 'description', type: 'text' , nullable: false })
+  @Column({ name: 'description', type: 'text' })
   description: string;
 
   @OneToMany(() => ProductEntity, (product) => product.category)

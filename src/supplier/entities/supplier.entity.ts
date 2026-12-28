@@ -11,9 +11,9 @@ export class SupplierEntity {
   @Column({ name: 'cnpj', length: 14, nullable: false, unique: true })
   cnpj: string;
 
-  @Column({ name: 'email', length: 255, nullable: false, unique: true })
+  @Column({ name: 'email', length: 255, unique: true })
   email: string;
 
-  @Column({ name: 'phone', length: 20, nullable: false })
+  @Column({ name: 'phone', length: 20 })
   phone: string;
 }
