@@ -6,6 +6,7 @@ import { DbConfigService } from './config/db.config.service.js';
 import { ProductsModule } from './products/products.module.js';
 import { CategoryModule } from './category/category.module.js';
 import { SupplierModule } from './supplier/supplier.module.js';
+import { StockMovementModule } from './stock-movement/stock-movement.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { SupplierModule } from './supplier/supplier.module.js';
     ProductsModule,
     CategoryModule,
     SupplierModule,
+    StockMovementModule,
   ],
   controllers: [],
   providers: [DbConfigService],
