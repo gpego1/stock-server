@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { CategoryEntity } from './entities/category.entity.js';
 import { Repository } from 'typeorm';
@@ -48,6 +48,12 @@ export class CategoryService {
 
   async createCategory(dto: CreateCategoryDto): Promise<CategoryResponseDto> {
     const category = new CategoryEntity();
+
+    const nameOwner = await this.categoryRepository.findOne({
+      where: { name: dto.name },
+    });
+    if (nameOwner) throw new ConflictException({ message: 'Name already exists' });
+
     category.name = dto.name;
     category.description = dto.description;
 
@@ -64,6 +70,11 @@ export class CategoryService {
       where: { id: id }
     });
     if (!optionalCategory) throw new NotFoundException({ message: 'Category not found' });
+
+    const nameOwner = await this.categoryRepository.findOne({
+      where: { name: dto.name },
+    });
+    if (nameOwner && nameOwner.id !== id) throw new ConflictException({ message: 'Name already exists' });
 
     optionalCategory.name = dto.name;
     optionalCategory.description = dto.description;

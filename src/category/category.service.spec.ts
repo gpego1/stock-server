@@ -13,7 +13,7 @@ describe('CategoryService', () => {
   const dto = { name: 'Novo', description: 'Nova descrição' };
 
   beforeEach(async () => {
-    repository = createRepositoryMock([categoryMock()]);
+    repository = createRepositoryMock([categoryMock(), categoryMock({ id: 2, name: 'Monitores' })]);
     const module = await Test.createTestingModule({
       providers: [
         CategoryService,
@@ -24,7 +24,10 @@ describe('CategoryService', () => {
   });
 
   it('lists the categories', async () => {
-    expect(await service.getAll()).toEqual([{ id: 1, name: 'Periféricos', description: 'Acessórios' }]);
+    expect(await service.getAll()).toEqual([
+      { id: 1, name: 'Periféricos', description: 'Acessórios' },
+      { id: 2, name: 'Monitores', description: 'Acessórios' },
+    ]);
   });
 
   it('creates a category', async () => {
@@ -35,6 +38,22 @@ describe('CategoryService', () => {
     const updated = await service.updateCategory(1, { ...dto });
     expect(repository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1, ...dto }));
     expect(updated).toEqual({ id: 1, ...dto });
+  });
+
+  it('throws 409 when creating a category with a name already in use', async () => {
+    await expect(service.createCategory({ ...dto, name: 'Periféricos' })).rejects.toThrow(ConflictException);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('updates the description while keeping the same name', async () => {
+    const sameName = { name: 'Periféricos', description: 'Nova descrição' };
+    expect(await service.updateCategory(1, sameName)).toEqual({ id: 1, ...sameName });
+    expect(repository.save).toHaveBeenCalledWith(expect.objectContaining({ id: 1, ...sameName }));
+  });
+
+  it('throws 409 when updating to a name used by another category', async () => {
+    await expect(service.updateCategory(2, { ...dto, name: 'Periféricos' })).rejects.toThrow(ConflictException);
+    expect(repository.save).not.toHaveBeenCalled();
   });
 
   it('deletes a category', async () => {
