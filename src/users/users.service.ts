@@ -64,7 +64,7 @@ export class UsersService {
     }
 
     optionalUser.name = dto.name;
-    optionalUser.email = dto.email;
+    optionalUser.email = dto.email.toLowerCase();
     optionalUser.password = await bcrypt.hash(dto.password, 10);
     await this.userRepository.save(optionalUser);
 

@@ -23,7 +23,7 @@ export class SupplierService {
       const newSupplier = new SupplierEntity();
       newSupplier.name = dto.name;
       newSupplier.cnpj = dto.cnpj;
-      newSupplier.email = dto.email;
+      newSupplier.email = dto.email.toLowerCase();
       newSupplier.phone = dto.phone;
 
       await this.supplierRepository.save(newSupplier);
@@ -74,7 +74,7 @@ export class SupplierService {
       }
 
       optionalSupplier.name = dto.name;
-      optionalSupplier.email = dto.email;
+      optionalSupplier.email = dto.email.toLowerCase();
       optionalSupplier.phone = dto.phone;
 
       await this.supplierRepository.save(optionalSupplier);

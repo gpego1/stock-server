@@ -1,9 +1,20 @@
-import { IsBoolean, IsInt, IsNotEmpty, IsNumber, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class UpdateProductDto {
   @IsNotEmpty({ message: 'Product name is required' })
   @IsString({ message: 'Name must be a string' })
   @MaxLength(150, { message: 'Name must be at most 150 characters long' })
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
   name: string;
 
   @IsNotEmpty({ message: 'Product price is required' })
