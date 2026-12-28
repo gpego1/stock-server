@@ -1,5 +1,6 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -20,11 +21,11 @@ export class StockMovementEntity {
   @Column({ name: 'quantity', type: 'integer' })
   quantity: number;
 
-  @Column({ name: 'occurred_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'occurred_at', type: 'timestamptz' })
   occurredAt: Date;
 
   @Column({ type: 'text', nullable: true })
-  note: string | null;
+  note?: string | null;
 
   @ManyToOne(() => (ProductEntity), { nullable: false })
   @JoinColumn({ name: 'product_id' })
