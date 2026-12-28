@@ -4,10 +4,10 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
   Post,
   Put,
 } from '@nestjs/common';
+import { ParseIdPipe } from '../common/pipes/parse-id.pipe.js';
 import { UsersService } from './users.service.js';
 import { UserResponseDto } from './dto/user.response.dto.js';
 import { CreateUserDto } from './dto/create.user.dto.js';
@@ -24,7 +24,7 @@ export class UsersController {
   }
 
   @Get(':id')
-  async getUserById(@Param('id', ParseIntPipe) id: number): Promise<UserResponseDto> {
+  async getUserById(@Param('id', ParseIdPipe) id: number): Promise<UserResponseDto> {
     return this.userService.getUserById(id);
   }
 
@@ -35,13 +35,13 @@ export class UsersController {
 
   @Put(':id')
   async updateUser(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateUserDto): Promise<UserResponseDto> {
     return await this.userService.updateUser(id, dto);
   }
 
   @Delete(':id')
-  async deleteUser(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  async deleteUser(@Param('id', ParseIdPipe) id: number): Promise<void> {
     await this.userService.delete(id);
   }
 }

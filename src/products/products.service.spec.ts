@@ -28,11 +28,22 @@ describe('ProductsService', () => {
     service = module.get(ProductsService);
   });
 
-  it('returns the price as a number and the category name', async () => {
-    const expected = { id: 1, name: 'Teclado', price: 150, minimumStock: 5, categoryName: 'Periféricos' };
+  it('returns the price as a number, the category name and the supplier', async () => {
+    const expected = {
+      id: 1,
+      code: 'original-code',
+      name: 'Teclado',
+      price: 150,
+      minimumStock: 5,
+      active: true,
+      categoryName: 'Periféricos',
+      supplier: supplierMock(),
+    };
+    const relations = { category: true, supplier: true };
     expect(await service.listAll()).toEqual([expected]);
     expect(await service.getProductById(1)).toEqual(expected);
-    expect(products.find).toHaveBeenCalledWith({ relations: { category: true } });
+    expect(products.find).toHaveBeenCalledWith({ relations });
+    expect(products.findOne).toHaveBeenCalledWith({ where: { id: 1 }, relations });
   });
 
   it('creates a product with a uuid code, category and supplier', async () => {

@@ -4,10 +4,10 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
   Post,
   Put,
 } from '@nestjs/common';
+import { ParseIdPipe } from '../common/pipes/parse-id.pipe.js';
 import { ProductsService } from './products.service.js';
 import { CreateProductDto } from './dto/create.product.dto.js';
 import { ProductResponseDto } from './dto/product.response.dto.js';
@@ -28,19 +28,19 @@ export class ProductsController {
   }
 
   @Get(':id')
-  async getProductById(@Param('id', ParseIntPipe) id: number): Promise<ProductResponseDto> {
+  async getProductById(@Param('id', ParseIdPipe) id: number): Promise<ProductResponseDto> {
     return await this.productService.getProductById(id);
   }
 
   @Put(':id')
   async updateProduct(
-    @Param('id', ParseIntPipe) id: number,
+    @Param('id', ParseIdPipe) id: number,
     @Body() dto: UpdateProductDto): Promise<ProductResponseDto> {
     return await this.productService.updateProduct(id, dto);
   }
 
   @Delete(':id')
-  async deleteProduct(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  async deleteProduct(@Param('id', ParseIdPipe) id: number): Promise<void> {
     await this.productService.deleteProduct(id);
   }
 

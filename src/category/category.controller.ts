@@ -4,10 +4,10 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
   Post,
   Put,
 } from '@nestjs/common';
+import { ParseIdPipe } from '../common/pipes/parse-id.pipe.js';
 import { CategoryService } from './category.service.js';
 import { CreateCategoryDto } from './dto/create.category.dto.js';
 import { CategoryResponseDto } from './dto/category.response.dto.js';
@@ -28,7 +28,7 @@ export class CategoryController {
   }
 
   @Get(':id')
-  async getCategoryById(@Param('id', ParseIntPipe) id:number): Promise<CategoryResponseDto> {
+  async getCategoryById(@Param('id', ParseIdPipe) id:number): Promise<CategoryResponseDto> {
     return await this.categoryService.getCategoryById(id);
   }
 
@@ -38,12 +38,12 @@ export class CategoryController {
   }
 
   @Put(':id')
-  async updateCategory(@Param('id', ParseIntPipe) id: number, @Body() updateCategoryDto: UpdateCategoryDto): Promise<CategoryResponseDto> {
+  async updateCategory(@Param('id', ParseIdPipe) id: number, @Body() updateCategoryDto: UpdateCategoryDto): Promise<CategoryResponseDto> {
     return this.categoryService.updateCategory(id, updateCategoryDto);
   }
 
   @Delete(':id')
-  async deleteCategory(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  async deleteCategory(@Param('id', ParseIdPipe) id: number): Promise<void> {
     await this.categoryService.deleteCategory(id);
   }
 }
